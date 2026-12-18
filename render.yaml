@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: oncf-reference-peer
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix implementations/typescript ci --include=dev && npm --prefix implementations/typescript run build
+    startCommand: node sandbox/peer.mjs
+    healthCheckPath: /.well-known/oncf.json
+    envVars:
+      - key: NODE_VERSION
+        value: "24.22.1"
+      - key: ONCF_SANDBOX_HOST
+        value: "0.0.0.0"
+      - key: ONCF_ADMIN_TOKEN
+        generateValue: true
+      - key: ONCF_SANDBOX_SEED
+        generateValue: true
