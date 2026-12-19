@@ -40,18 +40,10 @@ ONCF_DOMAIN=sandbox.example ONCF_ADMIN_TOKEN='<random-test-secret>' node sandbox
 curl http://127.0.0.1:8080/.well-known/oncf.json
 ```
 
-In PowerShell, set the same values with `$env:ONCF_DOMAIN = 'sandbox.example'` and `$env:ONCF_ADMIN_TOKEN = '<random-test-secret>'`, then run `node sandbox/peer.mjs` and use `curl.exe` to check discovery. The peer binds to loopback by default. Set `ONCF_SANDBOX_PORT` or `PORT` to override port 8080.
+In PowerShell, set the same values with `$env:ONCF_DOMAIN = 'sandbox.example'` and `$env:ONCF_ADMIN_TOKEN = '<random-test-secret>'`, then run `node sandbox/peer.mjs` and use `curl.exe` to check discovery. The peer binds to loopback. `ONCF_SANDBOX_PORT` defaults to 8080.
 
 For testing from another website:
 
 1. Use a test domain and a reverse proxy with publicly reachable HTTPS. Forward `/.well-known/oncf.json` and `/oncf/v1/*` to the loopback server, preserving the original path, headers and body. Keep `/admin/oncf/*` accessible locally. The reference peer discovers the other site's keys over its public HTTPS discovery URL.
 2. Send signed health before authorization. Expect a signed response with `authorized: false`. Then save and activate the agreed bilateral rules on both sides, using the same `agreement_id` and `relationship_id`. Follow the [reference implementation's manual setup](../implementations/typescript/README.md#local-integration-api).
 3. Check signed health again, then create a test comment from your site and verify that the sandbox received it through the local admin API. Queue a comment for the other direction with the reference implementation's outbox endpoint. Use disposable comment IDs and fictional authors.
-
-### Host a test peer on Render
-
-Import the repository as a **Blueprint** in the [Render Dashboard](https://dashboard.render.com/). Select the branch containing the Blueprint and specify `render.yaml` in the Blueprint Path field. The Blueprint creates one Free Web Service running the server and delivery worker together. Use the actual `onrender.com` hostname assigned by Render as the peer domain in other ONCF implementations. For example, fetch `https://<assigned-host>/.well-known/oncf.json` and check its `domain` and `endpoints` before sending signed health. [Render Blueprint setup](https://render.com/docs/infrastructure-as-code)
-
-Render generates `ONCF_SANDBOX_SEED` once for the service and the peer derives its Ed25519 key from it on every startup. Keep that value unchanged so clients discover the same public key after a restart. Render also generates the separate `ONCF_ADMIN_TOKEN`. Use that token over HTTPS with the admin API to authorize test relationships and inspect operations. Share only the public hostname with test participants.
-
-On Render Free, the first request after 15 minutes of inactivity can take about a minute. Fetch discovery to wake the service before sending signed requests. Restarts clear in-memory comments, agreements, outbox entries and replay history. Re-establish authorization after a restart and use new test operation IDs. Use this peer for disposable interoperability tests. [Render Free limits](https://render.com/docs/free)
