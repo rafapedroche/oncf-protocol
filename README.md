@@ -130,38 +130,11 @@ discovery document, supported versions, and HTTPS endpoint availability
 before listing a participant. Listing is not a security or reliability
 certification.
 
-## Test your ONCF implementation
-
-Use the browser sandbox to replay signed examples or verify the signatures,
-body hashes, and request IDs in an exchange captured from your implementation.
-[Open the ONCF sandbox](https://rafapedroche.github.io/oncf-protocol/).
-
-Use the public reference peer at `oncf-reference-peer.onrender.com` to test
-real HTTPS traffic with ONCF 1.0.0-draft.3.
-
-1. Fetch the peer's discovery document for its public keys and endpoint URLs.
-   Publish your own discovery document at `https://<your-domain>/.well-known/oncf.json`
-   so the peer can verify your signatures. [Reference peer discovery](https://oncf-reference-peer.onrender.com/.well-known/oncf.json).
-2. Send a signed POST to the advertised health endpoint. Set the body's
-   `protocol_version` to `1.0.0-draft.3` and `requesting_domain` to the same
-   domain as your `ONCF-Domain` header. Verify the signed response. Before
-   approval, expect HTTP 200 with `authenticated: true` and
-   `authorized: false`. [Health check](SPECIFICATION.md#15-health-check-and-capabilities) ·
-   [Request and response signatures](SPECIFICATION.md#17-request-authentication-and-signatures).
-3. To exchange test comments, contact the project with your test domain to
-   agree the bilateral rules and coordinate approval on both sides. If your
-   implementation supports automated negotiation, you can also submit a signed
-   `federation.request` to the advertised federation requests endpoint.
-   Once signed health reports `authorized: true` and
-   `accepting_operations: true`, send a signed `create` operation to the
-   advertised federation endpoint using fictional test data.
-   [Project contact](mailto:oncfprotocol@proton.me) ·
-   [Federation setup](SPECIFICATION.md#13-authentication-and-authorization).
-
-The public peer can take about a minute to wake after inactivity. Restarting it
-clears test agreements and comments. [Sandbox and local reference-peer guide](sandbox/README.md).
-
 ## Implementations
+
+The [ONCF sandbox](sandbox/README.md) replays signed test exchanges in a
+browser and checks captures from your implementation. It also provides a
+temporary reference peer for live interoperability tests.
 
 This repository includes implementations of 1.0.0-draft.3:
 
